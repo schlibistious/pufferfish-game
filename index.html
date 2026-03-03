@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            body {
+                background-image: url(under-the-sea.jpg);
+                background-size: cover;
+            }
+            h1 {
+                position: absolute;
+                bottom: 50%;
+                left: 50%;
+                -webkit-text-fill-color: red;
+            }
+            h2 {
+                -webkit-text-fill-color: aliceblue;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>use <kbd>w</kbd>, <kbd>a</kbd>, and <kbd>d</kbd> to move.</h2>
+        <script>
+            const gravity = 1
+            const foods = []
+            const bombs = []
+
+
+            class object{
+                constructor(width, height) {
+                    this.width = width
+                    this.height = height
+                    this.element = null
+                }
+                draw() {
+                    const newObj = document.createElement('img')
+                    newObj.style.width = this.width
+                    newObj.style.height = this.height
+                    document.body.appendChild(newObj)
+                    this.element = newObj
+                    newObj.setAttribute('src', 'fish.jpg')
+                    console.log(this)
+                }
+            }
+
+            class food{
+                constructor(width, height) {
+                    this.width = width
+                    this.height = height
+                    this.element = null
+                }
+                draw() {
+                    const newObj = document.createElement('img')
+                    newObj.style.width = this.width
+                    newObj.style.height = this.height
+                    document.body.appendChild(newObj)
+                    this.element = newObj
+                    newObj.style.position = 'absolute'
+
+                    newObj.setAttribute('src', 'carrot.jpg')
+                    newObj.style.left = `${Math.floor(Math.random() * 99)}%`
+                    newObj.style.bottom = '100%'
+                    console.log(this)
+                }
+            }
+
+            class bomb{
+                constructor(width, height) {
+                    this.width = width
+                    this.height = height
+                    this.element = null
+                }
+                draw() {
+                    const newObj = document.createElement('img')
+                    this.element = newObj
+                    newObj.setAttribute('src', 'bomb.jpg')
+
+                    newObj.style.position = 'absolute'
+                    newObj.style.width = this.width
+                    newObj.style.height = this.height
+                    newObj.style.bottom = '100%'
+                    newObj.style.left = `${Math.floor(Math.random() * 99)}%`
+                    document.body.appendChild(newObj)
+                }
+            }
+            
+            const square = new object('100px', '100px')
+            square.draw()
+            square.element.style.position = 'absolute'
+            square.element.style.bottom = '100%'
+            square.element.style.left = '5%'
+
+            function setup() {
+                const newFood = new food('100px', '100px')
+                newFood.draw()
+                foods.push(newFood)
+                console.log(foods)
+            }
+
+            setup()
+
+            setInterval(() => { //gravity
+                //square.element.style.backgroundColor = `rgb(${Math.floor(Math.random() * 256)}, ${Math.floor(Math.random() * 256)}, ${Math.floor(Math.random() * 256)})` //this line got really annoying
+
+                const bottomValue = parseInt(square.element.style.bottom) // "10px" -> 10
+                if (bottomValue >= 1) {
+                    square.element.style.bottom = `${bottomValue - gravity}%`
+                }
+                for (let i of foods) {
+                    if (parseInt(i.element.style.bottom) >= 1){
+                        i.element.style.bottom = `${parseInt(i.element.style.bottom) - gravity}%`
+                    }
+                }
+                for (let i of bombs) {
+                    if (parseInt(i.element.style.bottom) >= 1){
+                        i.element.style.bottom = `${parseInt(i.element.style.bottom) - gravity}%`
+                    }
+                }
+
+            }, 100)
+
+
+            addEventListener('keydown', function(event) { //movement
+                if (event.keyCode == 87) {
+                    square.element.style.bottom = `${parseInt(square.element.style.bottom) + 3}%`
+                }
+
+                if (event.keyCode == 68) {
+                    square.element.style.left = `${parseInt(square.element.style.left) + 1}%`
+                }
+
+                if (event.keyCode == 65) {
+                    square.element.style.left = `${parseInt(square.element.style.left) - 1}%`
+                }
+
+                console.log(event.keyCode)
+            })
+
+            setInterval(() => { //randomly generate food
+                const newFood = new food('100px', '100px')
+                newFood.draw()
+                foods.push(newFood)
+                console.log(foods)
+            }, 5000)
+
+            setInterval(() => { //collision
+                let x = 0
+               for (let i = foods.length - 1; i >= 0; i--) {//nom nom
+                let v = foods[i]
+                const fishRect = square.element.getBoundingClientRect()
+                const foodRect = v.element.getBoundingClientRect()
+                if (fishRect.right >= foodRect.left && fishRect.left <= foodRect.right && fishRect.bottom >= foodRect.top && fishRect.top <= foodRect.bottom) {
+                    v.element.remove()
+                    foods.splice(i, 1)
+                    square.element.style.height = `${parseInt(square.element.style.height) + 10}px`
+                    square.element.style.width = `${parseInt(square.element.style.width) + 10}px`
+                }
+               }
+
+               x = 0 
+                for (let i = bombs.length - 1; i >= 0; i--) {//bomb
+                    let v = bombs[i]
+                    const fishRect = square.element.getBoundingClientRect()
+                    const bombRect = v.element.getBoundingClientRect()
+                    if (fishRect.right >= bombRect.left && fishRect.left <= bombRect.right && fishRect.bottom >= bombRect.top && fishRect.top <= bombRect.bottom) {
+                        v.element.remove()
+                        bombs.splice(i, 1)
+                        square.element.remove()
+                        const deathScreen = document.createElement('h1')
+                        document.body.appendChild(deathScreen)
+                        deathScreen.innerHTML = 'oh nooo you died, aaah!'
+                    }
+                }
+            }, 10)
+
+            setInterval(() => {
+                const newBomb = new bomb('100px', '100px')
+                newBomb.draw()
+                bombs.push(newBomb)
+                console.log(bombs)
+            }, 15000)
+        </script>
+    </body>
+</html>
